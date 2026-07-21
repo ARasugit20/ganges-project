@@ -16,3 +16,18 @@ analysis/     Python — single-sensor anomaly rules + short-gap imputation
 inference/    Rust   — axum HTTP service that scores a reading via an ONNX model
 dashboard/    static HTML/JS — per-station readings with color-coded gauges
 ```
+
+## ingestion (Python)
+
+```
+cd ingestion
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+
+# drop raw CPCB-style CSVs into data/incoming/, then:
+python3 poll_cpcb.py --incoming-dir data/incoming --out data/cleaned.parquet
+```
+
+Malformed values, out-of-range readings, and unparseable timestamps are
+logged and set to NaN rather than crashing the run. A summary of gaps is
+printed at the end of each run.
