@@ -55,3 +55,25 @@ def flat_line(
 
     flags = run_size >= run_length
     return flags.fillna(False)
+
+
+def drift(
+    series: pd.Series,
+    window: int = 48,
+    slope_threshold: float = 0.05,
+    min_periods: int = 10,
+) -> pd.Series:
+    """Flag sustained drift using the trend of a rolling median.
+
+    Computes a rolling median to smooth noise, then flags points where the
+    normalized change in that median over the window (a proxy for slope)
+    exceeds `slope_threshold` fraction of the rolling median's own scale.
+    """
+    rolling_median = series.rolling(window, min_periods=min_periods).median()
+    median_change = rolling_median.diff(window - 1)
+
+    scale = rolling_median.abs().clip(lower=1e-9)
+    normalized_change = (median_change / scale).abs()
+
+    flags = normalized_change > slope_threshold
+    return flags.fillna(False)
