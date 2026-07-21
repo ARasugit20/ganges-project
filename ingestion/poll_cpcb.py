@@ -83,32 +83,32 @@ def parse_file(path: Path, stats: ParseStats) -> pd.DataFrame:
         logger.warning("%s: %d row(s) with unparseable timestamp", path, bad_timestamps)
         stats.unparseable_rows += int(bad_timestamps)
 
+    malformed_counts: dict[str, int] = {}
+    out_of_range_counts: dict[str, int] = {}
+
     for col, (lo, hi) in VALID_RANGES.items():
         numeric = pd.to_numeric(df[col], errors="coerce")
         coerce_failures = numeric.isna() & df[col].notna()
         if coerce_failures.any():
-            logger.warning(
-                "%s: %d malformed value(s) in %r, set to NaN",
-                path,
-                int(coerce_failures.sum()),
-                col,
-            )
+            malformed_counts[col] = int(coerce_failures.sum())
 
         out_of_range = numeric.notna() & ((numeric < lo) | (numeric > hi))
         if out_of_range.any():
-            logger.warning(
-                "%s: %d out-of-range value(s) in %r (valid range %s-%s), set to NaN",
-                path,
-                int(out_of_range.sum()),
-                col,
-                lo,
-                hi,
-            )
+            out_of_range_counts[col] = int(out_of_range.sum())
             stats.out_of_range_values += int(out_of_range.sum())
             numeric = numeric.mask(out_of_range)
 
         stats.missing_values += int(numeric.isna().sum())
         df[col] = numeric
+
+    # One summary line per file instead of one per bad column, so a file
+    # with many flagged columns doesn't flood the log.
+    if malformed_counts:
+        detail = ", ".join(f"{col}={n}" for col, n in malformed_counts.items())
+        logger.warning("%s: malformed values set to NaN (%s)", path, detail)
+    if out_of_range_counts:
+        detail = ", ".join(f"{col}={n}" for col, n in out_of_range_counts.items())
+        logger.warning("%s: out-of-range values set to NaN (%s)", path, detail)
 
     df = df.dropna(subset=["station_id", "timestamp"])
     return df
