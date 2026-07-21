@@ -50,3 +50,38 @@ pytest tests/
 
 `imputation.py` has `impute_short_gaps`, which only fills gaps up to a
 configurable maximum length and leaves longer gaps as NaN.
+
+## inference (Rust)
+
+Requires a Rust toolchain (`rustup`) and `cargo`.
+
+```
+cd inference
+cargo run
+```
+
+By default it looks for an ONNX model at `./model.onnx` and binds to
+`127.0.0.1:8080`. Both are overridable:
+
+```
+ONNX_MODEL_PATH=/path/to/model.onnx BIND_ADDR=0.0.0.0:8080 cargo run
+```
+
+No model is bundled with this scaffold. If none is found at the
+configured path, the service still starts and `/score` falls back to a
+clearly-labeled placeholder rule (`model_loaded: false` in the response)
+so the HTTP contract can be exercised before a trained model exists.
+
+```
+curl -s localhost:8080/score \
+  -H 'content-type: application/json' \
+  -d '{"station_id":"S1","ph":7.1,"do_mg_l":6.2,"bod_mg_l":2.5,"cod_mg_l":10,"turbidity_ntu":5,"conductivity_us_cm":400,"nitrate_mg_l":1,"chloride_mg_l":25,"temperature_c":23}'
+```
+
+Malformed JSON returns `400`; out-of-range or non-finite field values
+return `422` with a message naming the offending field(s).
+
+Note: the exact `ort` crate version pinned in `Cargo.toml` may need a
+`cargo update -p ort` on first build depending on what's published at the
+time — this was scaffolded without network access to the crates.io
+registry to verify the latest release.
