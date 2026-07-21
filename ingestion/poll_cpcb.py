@@ -125,3 +125,53 @@ def poll_directory(incoming_dir: Path, stats: ParseStats) -> pd.DataFrame:
     combined = pd.concat(frames, ignore_index=True) if frames else pd.DataFrame(columns=REQUIRED_COLUMNS)
     stats.rows_out = len(combined)
     return combined
+
+
+def write_output(df: pd.DataFrame, out_path: Path) -> None:
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    if out_path.suffix == ".parquet":
+        df.to_parquet(out_path, index=False)
+    else:
+        df.to_csv(out_path, index=False)
+    logger.info("wrote %d row(s) to %s", len(df), out_path)
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--incoming-dir",
+        type=Path,
+        default=Path("ingestion/data/incoming"),
+        help="Directory to poll for raw CPCB-style CSV files (default: %(default)s)",
+    )
+    parser.add_argument(
+        "--out",
+        type=Path,
+        default=Path("ingestion/data/cleaned.parquet"),
+        help="Output path; extension .parquet or .csv selects the format (default: %(default)s)",
+    )
+    parser.add_argument("-v", "--verbose", action="store_true", help="Enable debug logging")
+    args = parser.parse_args(argv)
+
+    logging.basicConfig(
+        level=logging.DEBUG if args.verbose else logging.INFO,
+        format="%(asctime)s %(levelname)s %(name)s: %(message)s",
+    )
+
+    stats = ParseStats()
+    df = poll_directory(args.incoming_dir, stats)
+    write_output(df, args.out)
+
+    logger.info(
+        "summary: rows_in=%d rows_out=%d missing_values=%d out_of_range_values=%d unparseable_rows=%d",
+        stats.rows_in,
+        stats.rows_out,
+        stats.missing_values,
+        stats.out_of_range_values,
+        stats.unparseable_rows,
+    )
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
