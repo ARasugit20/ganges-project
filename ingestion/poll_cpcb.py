@@ -112,3 +112,16 @@ def parse_file(path: Path, stats: ParseStats) -> pd.DataFrame:
 
     df = df.dropna(subset=["station_id", "timestamp"])
     return df
+
+
+def poll_directory(incoming_dir: Path, stats: ParseStats) -> pd.DataFrame:
+    """Read every *.csv file in incoming_dir and concatenate cleaned rows."""
+    files = sorted(incoming_dir.glob("*.csv"))
+    if not files:
+        logger.info("no CSV files found in %s", incoming_dir)
+        return pd.DataFrame(columns=REQUIRED_COLUMNS)
+
+    frames = [parse_file(f, stats) for f in files]
+    combined = pd.concat(frames, ignore_index=True) if frames else pd.DataFrame(columns=REQUIRED_COLUMNS)
+    stats.rows_out = len(combined)
+    return combined
