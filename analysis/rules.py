@@ -33,3 +33,25 @@ def zscore_outliers(
         z = (series - rolling_mean) / rolling_std
     flags = z.abs() > threshold
     return flags.fillna(False)
+
+
+def flat_line(
+    series: pd.Series,
+    run_length: int = 5,
+    atol: float = 1e-9,
+) -> pd.Series:
+    """Flag runs of `run_length` or more consecutive near-identical values.
+
+    A stuck sensor often reports the exact same reading repeatedly instead
+    of failing outright; this catches that pattern. Every point in a
+    qualifying run is flagged, not just the ones past the threshold.
+    """
+    changed = series.diff().abs().gt(atol)
+    changed.iloc[0] = True
+    changed = changed.fillna(True)  # treat gaps next to NaNs as run boundaries
+
+    run_id = changed.cumsum()
+    run_size = series.groupby(run_id).transform("size")
+
+    flags = run_size >= run_length
+    return flags.fillna(False)
