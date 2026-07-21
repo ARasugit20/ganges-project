@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+*.egg-info/
+
+# Rust
+inference/target/
+
+# Ingestion / analysis output
+ingestion/data/incoming/*.csv
+ingestion/data/*.parquet
+ingestion/data/*.csv
+!ingestion/data/incoming/.gitkeep
+
+# ONNX models are not checked in
+inference/*.onnx
+
+.DS_Store
