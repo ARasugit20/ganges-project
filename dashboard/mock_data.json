@@ -1,0 +1,48 @@
+{
+  "_comment": "PLACEHOLDER DATA -- not real CPCB readings. Replace this file (or point app.js at a real endpoint) once actual station data is available.",
+  "generated_at": "placeholder",
+  "stations": [
+    {
+      "station_id": "MOCK-STATION-1",
+      "station_name": "Placeholder Station 1",
+      "timestamp": "placeholder",
+      "ph": 7.2,
+      "do_mg_l": 6.5,
+      "bod_mg_l": 3.1,
+      "cod_mg_l": 12.0,
+      "turbidity_ntu": 8.0,
+      "conductivity_us_cm": 450.0,
+      "nitrate_mg_l": 1.2,
+      "chloride_mg_l": 30.0,
+      "temperature_c": 24.0
+    },
+    {
+      "station_id": "MOCK-STATION-2",
+      "station_name": "Placeholder Station 2",
+      "timestamp": "placeholder",
+      "ph": 6.1,
+      "do_mg_l": 3.2,
+      "bod_mg_l": 9.5,
+      "cod_mg_l": 40.0,
+      "turbidity_ntu": 55.0,
+      "conductivity_us_cm": 900.0,
+      "nitrate_mg_l": 4.8,
+      "chloride_mg_l": 120.0,
+      "temperature_c": 27.0
+    },
+    {
+      "station_id": "MOCK-STATION-3",
+      "station_name": "Placeholder Station 3",
+      "timestamp": "placeholder",
+      "ph": null,
+      "do_mg_l": null,
+      "bod_mg_l": null,
+      "cod_mg_l": null,
+      "turbidity_ntu": null,
+      "conductivity_us_cm": null,
+      "nitrate_mg_l": null,
+      "chloride_mg_l": null,
+      "temperature_c": null
+    }
+  ]
+}
