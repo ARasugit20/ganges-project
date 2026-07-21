@@ -59,3 +59,56 @@ class ParseStats:
     missing_values: int = 0
     out_of_range_values: int = 0
     unparseable_rows: int = 0
+
+
+def parse_file(path: Path, stats: ParseStats) -> pd.DataFrame:
+    """Parse a single raw CPCB-style CSV file into a cleaned DataFrame."""
+    try:
+        raw = pd.read_csv(path)
+    except Exception as exc:
+        logger.error("could not read %s: %s", path, exc)
+        return pd.DataFrame(columns=REQUIRED_COLUMNS)
+
+    missing_cols = [c for c in REQUIRED_COLUMNS if c not in raw.columns]
+    for col in missing_cols:
+        logger.warning("%s: missing column %r, filling with NaN", path, col)
+        raw[col] = pd.NA
+
+    df = raw[REQUIRED_COLUMNS].copy()
+    stats.rows_in += len(df)
+
+    df["timestamp"] = pd.to_datetime(df["timestamp"], errors="coerce")
+    bad_timestamps = df["timestamp"].isna().sum()
+    if bad_timestamps:
+        logger.warning("%s: %d row(s) with unparseable timestamp", path, bad_timestamps)
+        stats.unparseable_rows += int(bad_timestamps)
+
+    for col, (lo, hi) in VALID_RANGES.items():
+        numeric = pd.to_numeric(df[col], errors="coerce")
+        coerce_failures = numeric.isna() & df[col].notna()
+        if coerce_failures.any():
+            logger.warning(
+                "%s: %d malformed value(s) in %r, set to NaN",
+                path,
+                int(coerce_failures.sum()),
+                col,
+            )
+
+        out_of_range = numeric.notna() & ((numeric < lo) | (numeric > hi))
+        if out_of_range.any():
+            logger.warning(
+                "%s: %d out-of-range value(s) in %r (valid range %s-%s), set to NaN",
+                path,
+                int(out_of_range.sum()),
+                col,
+                lo,
+                hi,
+            )
+            stats.out_of_range_values += int(out_of_range.sum())
+            numeric = numeric.mask(out_of_range)
+
+        stats.missing_values += int(numeric.isna().sum())
+        df[col] = numeric
+
+    df = df.dropna(subset=["station_id", "timestamp"])
+    return df
