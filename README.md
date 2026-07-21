@@ -85,3 +85,22 @@ Note: the exact `ort` crate version pinned in `Cargo.toml` may need a
 `cargo update -p ort` on first build depending on what's published at the
 time — this was scaffolded without network access to the crates.io
 registry to verify the latest release.
+
+## dashboard
+
+Plain HTML/JS, no build step or framework.
+
+```
+cd dashboard
+python3 -m http.server 8000
+# open http://localhost:8000
+```
+
+Reads `mock_data.json` by default (explicitly labeled as placeholder data
+in both the file and the on-page banner). Point `DATA_URL` in `app.js` at
+a real endpoint once one exists.
+
+## Design docs
+
+See [NOTES.md](NOTES.md) for design decisions and dead ends, kept
+up to date by whoever is driving this project.
