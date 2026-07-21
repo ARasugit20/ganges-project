@@ -1,0 +1,111 @@
+:root {
+  --ok: #2e8b57;
+  --warn: #d4a017;
+  --bad: #c0392b;
+  --unknown: #888;
+  --bg: #f5f7f8;
+  --card-bg: #ffffff;
+  --text: #1a1a1a;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  padding: 1.5rem;
+}
+
+header {
+  margin-bottom: 1rem;
+}
+
+header h1 {
+  margin: 0 0 0.25rem;
+  font-size: 1.5rem;
+}
+
+.banner {
+  background: #fff3cd;
+  border: 1px solid #ffe08a;
+  color: #6b5300;
+  padding: 0.5rem 0.75rem;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  margin-bottom: 1rem;
+}
+
+#stations {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 1rem;
+}
+
+.station-card {
+  background: var(--card-bg);
+  border-radius: 10px;
+  padding: 1rem;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+}
+
+.station-card h2 {
+  margin: 0 0 0.1rem;
+  font-size: 1.1rem;
+}
+
+.station-card .meta {
+  font-size: 0.8rem;
+  color: #666;
+  margin-bottom: 0.75rem;
+}
+
+.gauges {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.gauge-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.gauge-label {
+  width: 90px;
+  font-size: 0.85rem;
+  color: #444;
+}
+
+.gauge-value {
+  width: 70px;
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.status-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.status-ok {
+  background: var(--ok);
+}
+
+.status-warn {
+  background: var(--warn);
+}
+
+.status-bad {
+  background: var(--bad);
+}
+
+.status-unknown {
+  background: var(--unknown);
+}
