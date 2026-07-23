@@ -39,6 +39,16 @@ header h1 {
   margin-bottom: 1rem;
 }
 
+.error-banner {
+  background: #fdecea;
+  border: 1px solid #f5b7b1;
+  color: #7b241c;
+  padding: 0.5rem 0.75rem;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  margin-bottom: 1rem;
+}
+
 #stations {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));

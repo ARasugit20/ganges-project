@@ -26,11 +26,18 @@ pip install -r requirements.txt
 
 # drop raw CPCB-style CSVs into data/incoming/, then:
 python3 poll_cpcb.py --incoming-dir data/incoming --out data/cleaned.parquet
+
+# optional fetch wrapper for a configured CSV endpoint:
+CPCB_CSV_URL=https://example.invalid/cpcb.csv python3 fetch_cpcb.py
 ```
 
 Malformed values, out-of-range readings, and unparseable timestamps are
 logged and set to NaN rather than crashing the run. A summary of gaps is
 printed at the end of each run.
+
+`fetch_cpcb.py` is a scaffold wrapper: it logs a clear error when no
+placeholder CPCB URL/config is provided, downloads a CSV drop into
+`data/incoming/` when configured, then calls `poll_cpcb.py`.
 
 ## analysis (Python)
 
@@ -86,14 +93,16 @@ return `422` with a message naming the offending field(s).
 Plain HTML/JS, no build step or framework.
 
 ```
+python3 ingestion/stations_api.py --parquet ingestion/data/cleaned.parquet
+
 cd dashboard
 python3 -m http.server 8000
 # open http://localhost:8000
 ```
 
-Reads `mock_data.json` by default (explicitly labeled as placeholder data
-in both the file and the on-page banner). Point `DATA_URL` in `app.js` at
-a real endpoint once one exists.
+The dashboard reads `http://127.0.0.1:8090/api/stations` by default. The
+small Python bridge serves the latest row per station from
+`ingestion/data/cleaned.parquet`.
 
 ## Design docs
 

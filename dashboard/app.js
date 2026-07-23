@@ -1,9 +1,7 @@
 // Dashboard for current per-station water quality readings.
 //
-// Data source: DATA_URL below points at the bundled mock_data.json
-// placeholder. Swap it for a real endpoint (e.g. the ingestion output or
-// the /score inference API) once real CPCB data is available.
-const DATA_URL = "mock_data.json";
+// Data source: local ingestion bridge serving ingestion/data/cleaned.parquet.
+const DATA_URL = "http://127.0.0.1:8090/api/stations";
 
 // Illustrative status thresholds, not authoritative regulatory limits.
 // Adjust once real target bands for each station are known.
@@ -86,6 +84,8 @@ function renderStation(station) {
 async function loadStations() {
   const container = document.getElementById("stations");
   container.textContent = "Loading...";
+  const existingError = document.getElementById("data-error");
+  if (existingError) existingError.remove();
 
   try {
     const res = await fetch(DATA_URL);
@@ -97,7 +97,12 @@ async function loadStations() {
       container.appendChild(renderStation(station));
     }
   } catch (err) {
-    container.textContent = `Failed to load station data: ${err.message}`;
+    container.textContent = "";
+    const banner = document.createElement("div");
+    banner.id = "data-error";
+    banner.className = "error-banner";
+    banner.textContent = `Could not load station data from ${DATA_URL}: ${err.message}`;
+    document.querySelector("header").appendChild(banner);
   }
 }
 
