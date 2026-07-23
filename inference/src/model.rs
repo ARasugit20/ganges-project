@@ -11,18 +11,6 @@ use ort::value::Value;
 
 use crate::reading::SensorReading;
 
-pub const FEATURE_ORDER: [&str; 9] = [
-    "ph",
-    "do_mg_l",
-    "bod_mg_l",
-    "cod_mg_l",
-    "turbidity_ntu",
-    "conductivity_us_cm",
-    "nitrate_mg_l",
-    "chloride_mg_l",
-    "temperature_c",
-];
-
 pub struct Model {
     session: Option<Mutex<Session>>,
 }
@@ -45,7 +33,7 @@ impl Model {
             return Model { session: None };
         }
 
-        match Session::builder().and_then(|b| b.commit_from_file(path)) {
+        match Session::builder().and_then(|mut b| b.commit_from_file(path)) {
             Ok(session) => {
                 eprintln!("[inference] loaded ONNX model from {path:?}");
                 Model {
@@ -75,11 +63,11 @@ impl Model {
                 .map_err(|e| format!("failed to build model input tensor: {e}"))?;
 
         let outputs = session
-            .run(ort::inputs![input].map_err(|e| format!("failed to bind model input: {e}"))?)
+            .run(ort::inputs![input])
             .map_err(|e| format!("model inference failed: {e}"))?;
 
         let (_, output_data) = outputs[0]
-            .try_extract_raw_tensor::<f32>()
+            .try_extract_tensor::<f32>()
             .map_err(|e| format!("failed to read model output: {e}"))?;
 
         let score = *output_data
