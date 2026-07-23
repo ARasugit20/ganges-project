@@ -81,11 +81,6 @@ curl -s localhost:8080/score \
 Malformed JSON returns `400`; out-of-range or non-finite field values
 return `422` with a message naming the offending field(s).
 
-Note: the exact `ort` crate version pinned in `Cargo.toml` may need a
-`cargo update -p ort` on first build depending on what's published at the
-time — this was scaffolded without network access to the crates.io
-registry to verify the latest release.
-
 ## dashboard
 
 Plain HTML/JS, no build step or framework.
